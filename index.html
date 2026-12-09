@@ -187,28 +187,19 @@
   .theme-btn.active { color: var(--bg); background: var(--primary); border-color: var(--primary); }
   body[data-theme="anime"] .theme-btn.active { color: #fff; }
 
-  /* 头像占位：替换时删除下面这个 div，改用
-     <img class="avatar" src="avatar.jpg" alt="welikco">
-     并把 avatar.jpg 和本文件放在同一目录 */
-  .avatar-placeholder, img.avatar {
+  img.avatar {
     width: 42px; height: 42px; border-radius: 50%;
     border: 2px solid var(--accent);
     flex-shrink: 0;
     transition: border-color .3s ease, box-shadow .3s ease;
+    object-fit: cover; display: block;
   }
-  body[data-theme="cyber"] .avatar-placeholder, body[data-theme="cyber"] img.avatar {
+  body[data-theme="cyber"] img.avatar {
     box-shadow: 0 0 14px rgba(255,42,109,.7);
   }
-  body[data-theme="anime"] .avatar-placeholder, body[data-theme="anime"] img.avatar {
+  body[data-theme="anime"] img.avatar {
     box-shadow: 0 3px 10px var(--glow);
   }
-  .avatar-placeholder {
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px; color: var(--accent);
-    background: var(--panel); user-select: none;
-  }
-  body[data-theme="cyber"] .avatar-placeholder { font-family: "Courier New", monospace; }
-  img.avatar { object-fit: cover; display: block; }
 
   /* ===== 横幅区 ===== */
   .hero { padding: 72px 0 56px; position: relative; }
@@ -384,7 +375,7 @@
         </div>
       </div>
     </div>
-    <div class="avatar-placeholder">w</div>
+    <img class="avatar" src="avatar.jpg" alt="welikco">
   </div>
 </header>
 
