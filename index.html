@@ -319,32 +319,18 @@
   .card:hover { transform: translateY(-5px); border-color: var(--primary); }
   body[data-theme="cyber"] .card:hover { box-shadow: 0 0 26px var(--glow); }
   body[data-theme="anime"] .card:hover { box-shadow: 0 10px 26px var(--glow); }
-  .thumb {
-    height: 150px; display: flex; align-items: center; justify-content: center;
-    position: relative; overflow: hidden;
-    border-bottom: 1px solid var(--line);
-    font-size: 20px;
-  }
-  body[data-theme="cyber"] .thumb { font-family: "Courier New", monospace; }
-  body[data-theme="cyber"] .thumb-gh { background: linear-gradient(135deg, #0a1a2f, #051018); color: var(--primary); font-size: 14px; letter-spacing: .08em; }
-  body[data-theme="cyber"] .thumb-bili { background: linear-gradient(135deg, #2a0a1e, #12082a); color: var(--accent); }
-  body[data-theme="cyber"] .thumb-zzz {
-    background: repeating-linear-gradient(-45deg, #14140a 0 18px, #1f1d05 18px 36px);
-    color: var(--spark); font-size: 40px; font-weight: 800; letter-spacing: .2em;
-    text-shadow: 0 0 18px rgba(249,240,2,.6);
-  }
-  body[data-theme="anime"] .thumb-gh { background: linear-gradient(135deg, #e3f4ff, #f0e9ff); }
-  body[data-theme="anime"] .thumb-bili { background: linear-gradient(135deg, #ffe3ec, #ffe9f3); }
-  body[data-theme="anime"] .thumb-zzz { background: linear-gradient(135deg, #fff3d6, #ffe9ec); }
-  body[data-theme="anime"] .thumb { font-size: 22px; letter-spacing: .1em; color: var(--text); }
-  .card .info { padding: 14px 16px 16px; }
-  .card .title { font-size: 15px; letter-spacing: .1em; margin-bottom: 8px; }
+  .card-img { width: 100%; height: 160px; display: block; }
+  .card-img.cover { object-fit: cover; }
+  .card-img.contain { object-fit: contain; padding: 24px; }
+  body[data-theme="cyber"] .card-img.gh { filter: invert(1); }
+  body[data-theme="anime"] .card-gh { background: linear-gradient(135deg, #e3f4ff, #f0e9ff); }
   .card .meta {
     font-size: 11px; color: var(--muted); letter-spacing: .14em;
     display: flex; justify-content: space-between;
+    padding: 10px 14px 12px;
+    border-top: 1px solid var(--line);
   }
   body[data-theme="cyber"] .card .meta { font-family: "Courier New", monospace; }
-  .card:hover .title { color: var(--primary); }
 
   footer {
     border-top: 1px solid var(--line);
@@ -426,35 +412,17 @@
     <span class="only-anime">链接 ☆ LINKS</span>
   </h2>
   <section class="cards">
-    <a class="card" href="https://github.com/welikco" target="_blank" rel="noopener noreferrer">
-      <div class="thumb thumb-gh">
-        <span class="only-cyber">$ git push origin main_</span>
-        <span class="only-anime">🐙 代码小窝</span>
-      </div>
-      <div class="info">
-        <p class="title">GitHub</p>
-        <p class="meta"><span>@welikco</span><span>代码仓库 ↗</span></p>
-      </div>
+    <a class="card card-gh" href="https://github.com/welikco" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+      <img class="card-img contain gh" src="img/gh-official.png" alt="GitHub">
+      <p class="meta"><span>@welikco</span><span>代码仓库 ↗</span></p>
     </a>
-    <a class="card" href="https://space.bilibili.com/1407474880" target="_blank" rel="noopener noreferrer">
-      <div class="thumb thumb-bili">
-        <span class="only-cyber">(゜-゜)つロ 乾杯~</span>
-        <span class="only-anime">📺 追番基地</span>
-      </div>
-      <div class="info">
-        <p class="title">哔哩哔哩</p>
-        <p class="meta"><span>UID 1407474880</span><span>个人空间 ↗</span></p>
-      </div>
+    <a class="card card-bili" href="https://space.bilibili.com/1407474880" target="_blank" rel="noopener noreferrer" aria-label="哔哩哔哩" title="哔哩哔哩">
+      <img class="card-img cover" src="img/bili-2233.jpg" alt="哔哩哔哩 2233 娘">
+      <p class="meta"><span>UID 1407474880</span><span>个人空间 ↗</span></p>
     </a>
-    <a class="card" href="https://zzz.mihoyo.com/" target="_blank" rel="noopener noreferrer">
-      <div class="thumb thumb-zzz">
-        <span class="only-cyber">ZZZ</span>
-        <span class="only-anime">🎮 新艾利都观光</span>
-      </div>
-      <div class="info">
-        <p class="title">绝区零</p>
-        <p class="meta"><span>新艾利都</span><span>官方网站 ↗</span></p>
-      </div>
+    <a class="card card-zzz" href="https://zzz.mihoyo.com/" target="_blank" rel="noopener noreferrer" aria-label="绝区零" title="绝区零">
+      <img class="card-img cover" src="img/zzz-art.jpg" alt="绝区零">
+      <p class="meta"><span>新艾利都</span><span>官方网站 ↗</span></p>
     </a>
   </section>
 
