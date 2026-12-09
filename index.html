@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>welikco // 个人主页</title>
+<meta name="description" content="welikco 的个人主页">
+<style>
+  /* ===== 主题变量 ===== */
+  body[data-theme="cyber"] {
+    --bg: #05060f;
+    --panel: #0b0e1d;
+    --primary: #00f0ff;
+    --accent: #ff2a6d;
+    --spark: #f9f002;
+    --text: #d1f7ff;
+    --muted: #6b7a99;
+    --line: rgba(0, 240, 255, .25);
+    --glow: rgba(0, 240, 255, .35);
+    --radius: 0px;
+  }
+  body[data-theme="anime"] {
+    --bg: #fff5f7;
+    --panel: #ffffff;
+    --primary: #ff8fab;
+    --accent: #7ec8ff;
+    --spark: #ffd166;
+    --text: #5a4a52;
+    --muted: #b09aa2;
+    --line: rgba(255, 143, 171, .4);
+    --glow: rgba(255, 143, 171, .35);
+    --radius: 16px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background .3s ease, color .3s ease;
+  }
+
+  /* ===== 背景层 ===== */
+  body[data-theme="cyber"]::before {
+    content: "";
+    position: fixed; inset: 0;
+    background:
+      linear-gradient(rgba(0,240,255,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,240,255,.04) 1px, transparent 1px);
+    background-size: 42px 42px;
+    pointer-events: none; z-index: 0;
+  }
+  body[data-theme="cyber"]::after {
+    content: "";
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px);
+    pointer-events: none; z-index: 99;
+  }
+  /* 二次元主题背景图：模糊 + 淡化 veil，垫在最底层 */
+  .bg-anime { display: none; }
+  body[data-theme="anime"] .bg-anime {
+    display: block;
+    position: fixed; inset: -24px;
+    z-index: 0;
+    background:
+      linear-gradient(180deg, rgba(255,245,247,.78), rgba(255,245,247,.86)),
+      url("bg-anime.jpg") center / cover no-repeat;
+    filter: blur(7px);
+    pointer-events: none;
+  }
+
+  /* 樱花飘落（仅二次元） */
+  .petals { display: none; }
+  body[data-theme="anime"] .petals {
+    display: block;
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 2; overflow: hidden;
+  }
+  .petals span {
+    position: absolute; top: -8%;
+    animation: fall linear infinite;
+    opacity: .8;
+  }
+  @keyframes fall {
+    0%   { transform: translateY(0) translateX(0) rotate(0deg); }
+    25%  { transform: translateY(28vh) translateX(30px) rotate(90deg); }
+    50%  { transform: translateY(56vh) translateX(-20px) rotate(180deg); }
+    75%  { transform: translateY(84vh) translateX(25px) rotate(270deg); }
+    100% { transform: translateY(112vh) translateX(-10px) rotate(360deg); }
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+  /* ===== 顶部导航 ===== */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    border-bottom: 1px solid var(--line);
+    transition: background .3s ease;
+  }
+  body[data-theme="cyber"] header { background: rgba(5,6,15,.88); backdrop-filter: blur(8px); }
+  body[data-theme="anime"] header { background: rgba(255,245,247,.9); backdrop-filter: blur(8px); }
+  .topbar { display: flex; align-items: center; gap: 24px; height: 64px; }
+  .logo {
+    font-size: 22px; font-weight: 700; letter-spacing: .14em;
+    color: var(--primary);
+    text-decoration: none; white-space: nowrap;
+    transition: color .3s ease;
+  }
+  body[data-theme="cyber"] .logo { font-family: "Courier New", monospace; text-shadow: 0 0 12px rgba(0,240,255,.8); }
+  body[data-theme="anime"] .logo { text-shadow: 2px 2px 0 rgba(126,200,255,.4); }
+  .logo b { color: var(--accent); }
+  body[data-theme="cyber"] .logo b { text-shadow: 0 0 12px rgba(255,42,109,.8); }
+  nav.main { display: flex; gap: 4px; flex: 1; }
+  nav.main a {
+    color: var(--text); text-decoration: none;
+    font-size: 14px; letter-spacing: .18em;
+    padding: 8px 18px;
+    border: 1px solid transparent;
+    transition: all .18s ease;
+  }
+  body[data-theme="cyber"] nav.main a {
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  }
+  body[data-theme="cyber"] nav.main a:hover {
+    color: var(--bg); background: var(--primary);
+    box-shadow: 0 0 18px rgba(0,240,255,.6);
+  }
+  body[data-theme="anime"] nav.main a { border-radius: 999px; }
+  body[data-theme="anime"] nav.main a:hover {
+    color: #fff; background: var(--primary);
+    box-shadow: 0 4px 14px var(--glow);
+  }
+
+  /* 设置按钮与弹出面板 */
+  .settings { position: relative; flex-shrink: 0; }
+  .settings-btn {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; letter-spacing: .1em;
+    padding: 6px 12px;
+    background: transparent; color: var(--muted);
+    border: 1px solid var(--line);
+    cursor: pointer; transition: all .18s ease;
+    font-family: inherit;
+  }
+  body[data-theme="cyber"] .settings-btn {
+    font-family: "Courier New", monospace;
+    clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  }
+  body[data-theme="anime"] .settings-btn { border-radius: 999px; }
+  .settings-btn:hover, .settings-btn[aria-expanded="true"] { color: var(--primary); border-color: var(--primary); }
+  .settings-panel {
+    position: absolute; right: 0; top: calc(100% + 10px);
+    min-width: 190px; padding: 14px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    z-index: 60;
+  }
+  body[data-theme="cyber"] .settings-panel {
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    box-shadow: 0 0 24px var(--glow);
+  }
+  body[data-theme="anime"] .settings-panel { border-radius: 14px; box-shadow: 0 8px 24px var(--glow); }
+  .settings-panel h3 {
+    font-size: 12px; font-weight: 500;
+    letter-spacing: .2em; color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  /* 风格切换器 */
+  .theme-switch { display: flex; gap: 6px; flex-shrink: 0; }
+  .theme-btn {
+    font-size: 12px; letter-spacing: .1em;
+    padding: 6px 12px;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    cursor: pointer;
+    transition: all .18s ease;
+    font-family: inherit;
+  }
+  body[data-theme="cyber"] .theme-btn {
+    font-family: "Courier New", monospace;
+    clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  }
+  body[data-theme="anime"] .theme-btn { border-radius: 999px; }
+  .theme-btn.active { color: var(--bg); background: var(--primary); border-color: var(--primary); }
+  body[data-theme="anime"] .theme-btn.active { color: #fff; }
+
+  /* 头像占位：替换时删除下面这个 div，改用
+     <img class="avatar" src="avatar.jpg" alt="welikco">
+     并把 avatar.jpg 和本文件放在同一目录 */
+  .avatar-placeholder, img.avatar {
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 2px solid var(--accent);
+    flex-shrink: 0;
+    transition: border-color .3s ease, box-shadow .3s ease;
+  }
+  body[data-theme="cyber"] .avatar-placeholder, body[data-theme="cyber"] img.avatar {
+    box-shadow: 0 0 14px rgba(255,42,109,.7);
+  }
+  body[data-theme="anime"] .avatar-placeholder, body[data-theme="anime"] img.avatar {
+    box-shadow: 0 3px 10px var(--glow);
+  }
+  .avatar-placeholder {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: var(--accent);
+    background: var(--panel); user-select: none;
+  }
+  body[data-theme="cyber"] .avatar-placeholder { font-family: "Courier New", monospace; }
+  img.avatar { object-fit: cover; display: block; }
+
+  /* ===== 横幅区 ===== */
+  .hero { padding: 72px 0 56px; position: relative; }
+  .hero .tag {
+    font-size: 13px; letter-spacing: .3em;
+    color: var(--spark);
+    margin-bottom: 18px;
+  }
+  body[data-theme="cyber"] .hero .tag { font-family: "Courier New", monospace; }
+  .glitch {
+    position: relative;
+    font-size: clamp(48px, 8vw, 88px);
+    font-weight: 800; letter-spacing: .06em; line-height: 1.1;
+    color: var(--text);
+  }
+  body[data-theme="cyber"] .glitch { text-shadow: 0 0 24px rgba(0,240,255,.45); }
+  body[data-theme="cyber"] .glitch::before,
+  body[data-theme="cyber"] .glitch::after {
+    content: attr(data-text);
+    position: absolute; inset: 0; overflow: hidden;
+  }
+  body[data-theme="cyber"] .glitch::before {
+    color: var(--accent); z-index: -1;
+    animation: glitch-a 3.2s infinite steps(1);
+  }
+  body[data-theme="cyber"] .glitch::after {
+    color: var(--primary); z-index: -2;
+    animation: glitch-b 2.7s infinite steps(1);
+  }
+  @keyframes glitch-a {
+    0%, 92% { transform: none; opacity: .75; clip-path: inset(0 0 0 0); }
+    93% { transform: translate(-4px, 2px); clip-path: inset(10% 0 55% 0); }
+    95% { transform: translate(3px, -1px); clip-path: inset(60% 0 8% 0); }
+    97% { transform: translate(-2px, 1px); clip-path: inset(30% 0 40% 0); }
+    98% { transform: none; opacity: .75; }
+  }
+  @keyframes glitch-b {
+    0%, 90% { transform: none; opacity: .75; clip-path: inset(0 0 0 0); }
+    91% { transform: translate(4px, -2px); clip-path: inset(45% 0 20% 0); }
+    94% { transform: translate(-3px, 2px); clip-path: inset(5% 0 70% 0); }
+    96% { transform: translate(2px, 1px); clip-path: inset(70% 0 5% 0); }
+    97% { transform: none; opacity: .75; }
+  }
+  body[data-theme="anime"] .glitch {
+    background: linear-gradient(120deg, var(--primary), var(--accent));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: floaty 3.5s ease-in-out infinite;
+  }
+  @keyframes floaty {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .hero .bio {
+    margin-top: 22px; font-size: 20px; letter-spacing: .22em;
+    color: var(--accent);
+  }
+  body[data-theme="cyber"] .hero .bio { text-shadow: 0 0 14px rgba(255,42,109,.6); }
+  .hero .status {
+    margin-top: 16px;
+    font-size: 12px; color: var(--muted); letter-spacing: .2em;
+  }
+  body[data-theme="cyber"] .hero .status { font-family: "Courier New", monospace; }
+  .hero .status i { font-style: normal; color: var(--primary); }
+  body[data-theme="cyber"] .hero .status i { animation: blink 1.4s infinite steps(1); }
+  @keyframes blink { 50% { opacity: 0; } }
+  .hero .deco {
+    position: absolute; right: 0; top: 60px;
+    writing-mode: vertical-rl;
+    font-size: 13px; letter-spacing: .5em;
+    user-select: none;
+  }
+  body[data-theme="cyber"] .hero .deco { font-family: "Courier New", monospace; color: rgba(0,240,255,.35); }
+  body[data-theme="anime"] .hero .deco { color: rgba(255,143,171,.55); }
+
+  /* 主题专属文案切换 */
+  .only-anime { display: none; }
+  body[data-theme="anime"] .only-anime { display: inline; }
+  body[data-theme="anime"] .only-cyber { display: none; }
+  .hero .deco.only-anime { display: none; }
+  body[data-theme="anime"] .hero .deco.only-anime { display: block; }
+  body[data-theme="anime"] .hero .deco.only-cyber { display: none; }
+
+  /* ===== 卡片区 ===== */
+  .section-title {
+    display: flex; align-items: center; gap: 14px;
+    font-size: 15px; letter-spacing: .3em; color: var(--primary);
+    margin-bottom: 22px;
+  }
+  .section-title::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    padding-bottom: 72px;
+  }
+  .card {
+    display: block; text-decoration: none; color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .3s ease;
+    overflow: hidden;
+  }
+  body[data-theme="cyber"] .card {
+    clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+  }
+  body[data-theme="anime"] .card { border-radius: var(--radius); box-shadow: 0 4px 16px rgba(255,143,171,.12); }
+  .card:hover { transform: translateY(-5px); border-color: var(--primary); }
+  body[data-theme="cyber"] .card:hover { box-shadow: 0 0 26px var(--glow); }
+  body[data-theme="anime"] .card:hover { box-shadow: 0 10px 26px var(--glow); }
+  .thumb {
+    height: 150px; display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    border-bottom: 1px solid var(--line);
+    font-size: 20px;
+  }
+  body[data-theme="cyber"] .thumb { font-family: "Courier New", monospace; }
+  body[data-theme="cyber"] .thumb-gh { background: linear-gradient(135deg, #0a1a2f, #051018); color: var(--primary); font-size: 14px; letter-spacing: .08em; }
+  body[data-theme="cyber"] .thumb-bili { background: linear-gradient(135deg, #2a0a1e, #12082a); color: var(--accent); }
+  body[data-theme="cyber"] .thumb-zzz {
+    background: repeating-linear-gradient(-45deg, #14140a 0 18px, #1f1d05 18px 36px);
+    color: var(--spark); font-size: 40px; font-weight: 800; letter-spacing: .2em;
+    text-shadow: 0 0 18px rgba(249,240,2,.6);
+  }
+  body[data-theme="anime"] .thumb-gh { background: linear-gradient(135deg, #e3f4ff, #f0e9ff); }
+  body[data-theme="anime"] .thumb-bili { background: linear-gradient(135deg, #ffe3ec, #ffe9f3); }
+  body[data-theme="anime"] .thumb-zzz { background: linear-gradient(135deg, #fff3d6, #ffe9ec); }
+  body[data-theme="anime"] .thumb { font-size: 22px; letter-spacing: .1em; color: var(--text); }
+  .card .info { padding: 14px 16px 16px; }
+  .card .title { font-size: 15px; letter-spacing: .1em; margin-bottom: 8px; }
+  .card .meta {
+    font-size: 11px; color: var(--muted); letter-spacing: .14em;
+    display: flex; justify-content: space-between;
+  }
+  body[data-theme="cyber"] .card .meta { font-family: "Courier New", monospace; }
+  .card:hover .title { color: var(--primary); }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 20px 0 28px;
+    font-size: 11px; color: var(--muted); letter-spacing: .24em;
+    display: flex; justify-content: space-between;
+  }
+  body[data-theme="cyber"] footer { font-family: "Courier New", monospace; }
+
+  @media (max-width: 860px) {
+    .cards { grid-template-columns: 1fr; }
+    nav.main a { padding: 8px 10px; letter-spacing: .08em; }
+    .topbar { gap: 12px; }
+    .hero .deco { display: none !important; }
+    .theme-btn { padding: 5px 8px; }
+  }
+</style>
+</head>
+<body data-theme="cyber">
+
+<div class="bg-anime" aria-hidden="true"></div>
+
+<div class="petals" aria-hidden="true">
+  <span style="left:8%;  font-size:16px; animation-duration:11s; animation-delay:0s;">🌸</span>
+  <span style="left:22%; font-size:12px; animation-duration:14s; animation-delay:3s;">🌸</span>
+  <span style="left:37%; font-size:18px; animation-duration:12s; animation-delay:6s;">🌸</span>
+  <span style="left:52%; font-size:13px; animation-duration:15s; animation-delay:1.5s;">🌸</span>
+  <span style="left:66%; font-size:17px; animation-duration:11.5s; animation-delay:4.5s;">🌸</span>
+  <span style="left:80%; font-size:12px; animation-duration:13.5s; animation-delay:2s;">🌸</span>
+  <span style="left:93%; font-size:15px; animation-duration:12.5s; animation-delay:7s;">🌸</span>
+</div>
+
+<header>
+  <div class="wrap topbar">
+    <a class="logo" href="#">WELIK<b>CO</b></a>
+    <nav class="main">
+      <a href="https://github.com/welikco" target="_blank" rel="noopener noreferrer">GITHUB</a>
+      <a href="https://space.bilibili.com/1407474880" target="_blank" rel="noopener noreferrer">哔哩哔哩</a>
+      <a href="https://zzz.mihoyo.com/" target="_blank" rel="noopener noreferrer">绝区零</a>
+    </nav>
+    <div class="settings">
+      <button class="settings-btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        设置
+      </button>
+      <div class="settings-panel" id="settingsPanel" hidden>
+        <h3>界面风格</h3>
+        <div class="theme-switch" role="group" aria-label="风格切换">
+          <button class="theme-btn active" data-theme="cyber" type="button">赛博</button>
+          <button class="theme-btn" data-theme="anime" type="button">二次元</button>
+        </div>
+      </div>
+    </div>
+    <div class="avatar-placeholder">w</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <p class="tag">
+      <span class="only-cyber">// PERSONAL HOMEPAGE — 信号已接入</span>
+      <span class="only-anime">☆ 欢迎来到我的小站 ☆</span>
+    </p>
+    <h1 class="glitch" data-text="welikco">welikco</h1>
+    <p class="bio">
+      <span class="only-cyber">星野爱一生推</span>
+      <span class="only-anime">星野爱一生推 ♡</span>
+    </p>
+    <p class="status">
+      <span class="only-cyber">SYS.STATUS: <i>ONLINE_</i> &nbsp;//&nbsp; NIGHT CITY NODE #1407474880</span>
+      <span class="only-anime">今天也要元气满满哦～ <i>♪</i></span>
+    </p>
+    <span class="deco only-cyber">個人ホームページ・サイバーパンク</span>
+    <span class="deco only-anime">ようこそ・マイページ ♪</span>
+  </section>
+
+  <h2 class="section-title">
+    <span class="only-cyber">链接 // LINKS</span>
+    <span class="only-anime">链接 ☆ LINKS</span>
+  </h2>
+  <section class="cards">
+    <a class="card" href="https://github.com/welikco" target="_blank" rel="noopener noreferrer">
+      <div class="thumb thumb-gh">
+        <span class="only-cyber">$ git push origin main_</span>
+        <span class="only-anime">🐙 代码小窝</span>
+      </div>
+      <div class="info">
+        <p class="title">GitHub</p>
+        <p class="meta"><span>@welikco</span><span>代码仓库 ↗</span></p>
+      </div>
+    </a>
+    <a class="card" href="https://space.bilibili.com/1407474880" target="_blank" rel="noopener noreferrer">
+      <div class="thumb thumb-bili">
+        <span class="only-cyber">(゜-゜)つロ 乾杯~</span>
+        <span class="only-anime">📺 追番基地</span>
+      </div>
+      <div class="info">
+        <p class="title">哔哩哔哩</p>
+        <p class="meta"><span>UID 1407474880</span><span>个人空间 ↗</span></p>
+      </div>
+    </a>
+    <a class="card" href="https://zzz.mihoyo.com/" target="_blank" rel="noopener noreferrer">
+      <div class="thumb thumb-zzz">
+        <span class="only-cyber">ZZZ</span>
+        <span class="only-anime">🎮 新艾利都观光</span>
+      </div>
+      <div class="info">
+        <p class="title">绝区零</p>
+        <p class="meta"><span>新艾利都</span><span>官方网站 ↗</span></p>
+      </div>
+    </a>
+  </section>
+
+  <footer>
+    <span>© 2026 WELIKCO</span>
+    <span class="only-cyber">POWERED BY NEON // 夜之城供电正常</span>
+    <span class="only-anime">用爱发电 ♡</span>
+  </footer>
+</div>
+
+<script>
+  var buttons = document.querySelectorAll('.theme-btn');
+  function setTheme(name) {
+    document.body.dataset.theme = name;
+    buttons.forEach(function (b) {
+      b.classList.toggle('active', b.dataset.theme === name);
+    });
+    try { localStorage.setItem('homepage-theme', name); } catch (e) {}
+  }
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () { setTheme(b.dataset.theme); });
+  });
+  var saved = null;
+  try { saved = localStorage.getItem('homepage-theme'); } catch (e) {}
+  if (saved === 'anime' || saved === 'cyber') setTheme(saved);
+
+  var settingsBtn = document.getElementById('settingsBtn');
+  var settingsPanel = document.getElementById('settingsPanel');
+  function setSettingsOpen(open) {
+    settingsPanel.hidden = !open;
+    settingsBtn.setAttribute('aria-expanded', String(open));
+  }
+  settingsBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    setSettingsOpen(settingsPanel.hidden);
+  });
+  document.addEventListener('click', function (e) {
+    if (!settingsPanel.hidden && !e.target.closest('.settings')) setSettingsOpen(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') setSettingsOpen(false);
+  });
+</script>
+
+</body>
+</html>
